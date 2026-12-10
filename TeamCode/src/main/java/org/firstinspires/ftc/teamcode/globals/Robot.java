@@ -1,0 +1,108 @@
+package org.firstinspires.ftc.teamcode.globals;
+
+import static org.firstinspires.ftc.teamcode.globals.RobotConstants.*;
+
+import com.pedropathing.follower.Follower;
+import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.math.Pose;
+import com.pedropathing.utils.Timer;
+import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.subsystems.*;
+
+import java.util.List;
+
+public class Robot {
+    // Last known pose, carries over from auto into teleop (statics live until the app restarts).
+    public static Pose savedPose = new Pose(0, 0, 0);
+
+    public final Follower follower;
+    public final FlowerIntakeSubsys flower;
+    public final IntakeSubsys intake;
+    public final TransferSubsys transfer;
+    public final BlockerSubsys blocker;
+    public final TurretSubsys turret;
+    public final ShooterSubsys shooter;
+
+    private final List<LynxModule> hubs;
+    private final VoltageSensor battery;
+    private final Timer voltageTimer = new Timer();
+    private double voltage;
+    private double distance = 0;
+
+    public Robot(HardwareMap hwMap) {
+        Scheduler.reset();
+        hubs = hwMap.getAll(LynxModule.class);
+        for (LynxModule hub : hubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        battery = hwMap.voltageSensor.iterator().next();
+        voltage = battery.getVoltage();
+
+        follower = Constants.create(hwMap);
+        flower = new FlowerIntakeSubsys(hwMap);
+        intake = new IntakeSubsys(hwMap, voltage);
+        transfer = new TransferSubsys(hwMap, voltage);
+        blocker = new BlockerSubsys(hwMap);
+        turret = new TurretSubsys(hwMap);
+        shooter = new ShooterSubsys(hwMap);
+    }
+
+    // Call once per loop: bulk read, voltage, follower, commands, then turret and shooter.
+    public void update() {
+        for (LynxModule hub : hubs) hub.clearBulkCache();
+        if (voltageTimer.milliseconds() > voltageReadMs) {
+            voltage = battery.getVoltage();
+            voltageTimer.reset();
+        }
+
+        follower.update();
+        Scheduler.execute();
+
+        Pose robot = follower.pose();
+        savedPose = robot;
+        double h = robot.heading();
+        Pose turretPose = new Pose(robot.x() + turretOffset * Math.cos(h), robot.y() + turretOffset * Math.sin(h));
+        Pose goal = getGoal(robot.y());
+        distance = turretPose.distance(goal);
+
+        turret.update(turretPose, h, goal, voltage);
+        shooter.update(distance, voltage);
+    }
+
+    // Goal 1 below the field midline, goal 2 above it.
+    private Pose getGoal(double y) {
+        boolean red = alliance == Alliance.RED;
+        if (y < fieldMidY) return red ? redGoal1 : blueGoal1;
+        return red ? redGoal2 : blueGoal2;
+    }
+
+    public double getVoltage() { return voltage; }
+
+    public double getDistance() { return distance; }
+
+    // Intake balls and hold them below the shooter.
+    public void startIntake() {
+        blocker.close();
+        intake.in();
+        transfer.idle();
+    }
+
+    public void stopIntake() {
+        intake.stop();
+        transfer.stop();
+    }
+
+    // Opens the blocker and feeds balls into the shooter until stopShooting().
+    public void shoot() {
+        blocker.open();
+        intake.in();
+        transfer.feed();
+    }
+
+    public void stopShooting() {
+        blocker.close();
+        transfer.idle();
+    }
+}
