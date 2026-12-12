@@ -16,9 +16,9 @@ public class RobotConstants {
     //goals (placeholders, pedro coordinates in inches), goal 1 is used below fieldMidY, goal 2 above
     public static double fieldMidY = 70.75;
     public static final Pose redGoal1 = new Pose(59, 50.5);
-    public static final Pose redGoal2 = new Pose(59, 91);
+    public static final Pose redGoal2 = new Pose(59, 91.5);
     public static final Pose blueGoal1 = new Pose(82.5, 50.5);
-    public static final Pose blueGoal2 = new Pose(82.5, 91);
+    public static final Pose blueGoal2 = new Pose(82.5, 91.5);
 
     //flower intake
     public static final String flowerName = "Flower Servo";
@@ -42,6 +42,7 @@ public class RobotConstants {
     public static DcMotorSimple.Direction turretDirection = DcMotorSimple.Direction.FORWARD; // positive power must turn counter-clockwise from the top
     public static double turretTicksPerRev = 384.5 * 154.0 / 40.0;
     public static double turretP = 1.3, turretD = 0.04, turretF = 0.12; // F = static friction, min power to break the slip ring free
+    public static double turretAimStepDeg = 1; // dpad left/right trim per press
     public static double turretToleranceDeg = 1;
     public static double turretHomePower = 0.2;
     public static double turretSpinPower = 0.4; // full turn back the other way after homing

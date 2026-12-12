@@ -13,6 +13,8 @@ import org.firstinspires.ftc.teamcode.globals.RobotConstants.Alliance;
 
 // Start in the bottom left corner facing 90 deg. Field centric, turret tracks the closest red goal, shooter uses the lookup tables.
 // RB shoot (hold), RT intake, LT outtake, triangle retract flower, cross deploy flower.
+// Options (right of touchpad) relocalizes: jam the robot into the bottom left corner facing 90 deg, then press it.
+// Share (left of touchpad) toggles the shooter, dpad left/right trims the turret aim.
 @TeleOp(name = "RedTestTeleop")
 public class RedTestTeleop extends OpMode {
     private enum Mode { IDLE, INTAKE, OUTTAKE, SHOOT }
@@ -41,6 +43,15 @@ public class RedTestTeleop extends OpMode {
     @Override
     public void loop() {
         robot.driveFieldCentric(-gamepad1.left_stick_y, gamepad1.left_stick_x, -gamepad1.right_stick_x);
+
+        if (gamepad1.optionsWasPressed()) {
+            robot.follower.setPose(startPose);
+            gamepad1.rumble(200);
+        }
+
+        if (gamepad1.shareWasPressed()) robot.shooter.toggle();
+        if (gamepad1.dpadLeftWasPressed()) robot.turret.adjustAim(RobotConstants.turretAimStepDeg);
+        if (gamepad1.dpadRightWasPressed()) robot.turret.adjustAim(-RobotConstants.turretAimStepDeg);
 
         if (gamepad1.triangleWasPressed()) robot.flower.retract();
         if (gamepad1.crossWasPressed()) robot.flower.deploy();
@@ -75,6 +86,8 @@ public class RedTestTeleop extends OpMode {
 
         Pose pose = robot.follower.pose();
         tele.addData("Mode", mode);
+        tele.addData("Shooter on", robot.shooter.isOn());
+        tele.addData("Turret aim offset", robot.turret.getAimOffsetDeg());
         tele.addData("Distance", robot.getDistance());
         tele.addData("Shooter target", robot.shooter.getTargetRpm());
         tele.addData("Shooter rpm", robot.shooter.getRpm());

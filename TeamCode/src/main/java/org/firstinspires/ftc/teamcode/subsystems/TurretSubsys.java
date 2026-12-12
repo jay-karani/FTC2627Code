@@ -21,7 +21,7 @@ public class TurretSubsys {
             Controller.staticFeedforward(() -> turretF));
 
     private boolean enabled = true, homed = false, spinning = false, tracking = false;
-    private double offset = 0, angle = 0, target = 0, spinStart = 0;
+    private double offset = 0, angle = 0, target = 0, spinStart = 0, aimOffset = 0;
 
     public TurretSubsys(HardwareMap hwMap) {
         DcMotorEx raw = hwMap.get(DcMotorEx.class, turretName);
@@ -39,6 +39,11 @@ public class TurretSubsys {
     }
 
     public void track() { tracking = true; }
+
+    // Driver trim added to the tracking angle, counter-clockwise positive.
+    public void adjustAim(double degrees) { aimOffset += Math.toRadians(degrees); }
+
+    public double getAimOffsetDeg() { return Math.toDegrees(aimOffset); }
 
     public void rehome() { homed = false; }
 
@@ -82,7 +87,7 @@ public class TurretSubsys {
         }
 
         angle = rawAngle + offset;
-        if (tracking) target = Math.atan2(goal.y() - turretPose.y(), goal.x() - turretPose.x()) - robotHeading;
+        if (tracking) target = Math.atan2(goal.y() - turretPose.y(), goal.x() - turretPose.x()) - robotHeading + aimOffset;
 
         // Slip ring, so always take the shortest way around.
         double error = Angle.normalizeSigned(target - angle);

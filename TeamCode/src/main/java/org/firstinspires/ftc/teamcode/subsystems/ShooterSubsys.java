@@ -23,7 +23,7 @@ public class ShooterSubsys {
             Controller.proportionalFeedforward(() -> shooterV),
             Controller.proportional(() -> shooterP));
 
-    private boolean manual = false;
+    private boolean manual = false, on = true;
     private double targetRpm = 0, rpm = 0, hoodPos = Double.NaN;
 
     public ShooterSubsys(HardwareMap hwMap) {
@@ -45,6 +45,10 @@ public class ShooterSubsys {
     // Default: rpm and hood follow the lookup tables using the distance to the goal.
     public void useLookupTable() { manual = false; }
 
+    public void toggle() { on = !on; }
+
+    public boolean isOn() { return on; }
+
     public double getRpm() { return rpm; }
 
     public double getTargetRpm() { return targetRpm; }
@@ -60,7 +64,7 @@ public class ShooterSubsys {
             setHood(hoodLUT.get(distance));
         }
 
-        if (targetRpm <= 0) {
+        if (!on || targetRpm <= 0) {
             motor.setPower(0);
             return;
         }
