@@ -42,7 +42,7 @@ public class RedTestTeleop extends OpMode {
 
     @Override
     public void loop() {
-        robot.driveFieldCentric(-gamepad1.left_stick_y, gamepad1.left_stick_x, -gamepad1.right_stick_x);
+        robot.driveFieldCentric(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
 
         if (gamepad1.optionsWasPressed()) {
             robot.follower.setPose(startPose);

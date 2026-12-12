@@ -12,6 +12,7 @@ public class RobotConstants {
     //general
     public static double nominalVoltage = 12.0;
     public static double voltageReadMs = 250; // how often the battery voltage is re-read
+    public static double driverHeadingDeg = 0; // direction the driver faces on the pedro field, 0 = looking toward +x
 
     //goals (placeholders, pedro coordinates in inches), goal 1 is used below fieldMidY, goal 2 above
     public static double fieldMidY = 70.75;

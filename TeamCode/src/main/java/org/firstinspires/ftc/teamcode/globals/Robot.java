@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.globals;
 import static org.firstinspires.ftc.teamcode.globals.RobotConstants.*;
 
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.utils.Timer;
@@ -78,10 +79,9 @@ public class Robot {
         return red ? redGoal2 : blueGoal2;
     }
 
-    // Field centric, up = +y and right = +x on the pedro field.
-    public void driveFieldCentric(double up, double right, double turn) {
-        double h = follower.pose().heading();
-        follower.manual(right * Math.cos(h) + up * Math.sin(h), -right * Math.sin(h) + up * Math.cos(h), turn);
+    // Pedro field centric, same inputs as follower.manual. Stick up = the direction the driver faces (driverHeadingDeg).
+    public void driveFieldCentric(double forward, double strafe, double turn) {
+        follower.manual(ManualDrive.fieldCentric(forward, strafe, turn, follower.pose().heading(), -Math.toRadians(driverHeadingDeg)));
     }
 
     public double getVoltage() { return voltage; }

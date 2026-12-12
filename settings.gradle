@@ -6,5 +6,8 @@ pluginManagement {
     }
 }
 
+// Fixed name so the shared run configs in .run/ find Quickstart.TeamCode no matter what folder the repo is cloned into.
+rootProject.name = 'Quickstart'
+
 include ':FtcRobotController'
 include ':TeamCode'

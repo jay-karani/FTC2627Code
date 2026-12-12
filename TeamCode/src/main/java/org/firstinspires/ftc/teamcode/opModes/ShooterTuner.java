@@ -42,7 +42,7 @@ public class ShooterTuner extends OpMode {
 
     @Override
     public void loop() {
-        robot.driveFieldCentric(-gamepad1.left_stick_y, gamepad1.left_stick_x, -gamepad1.right_stick_x);
+        robot.driveFieldCentric(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
 
         robot.shooter.set(testRpm, testHood);
         if (gamepad1.leftBumperWasPressed()) {
