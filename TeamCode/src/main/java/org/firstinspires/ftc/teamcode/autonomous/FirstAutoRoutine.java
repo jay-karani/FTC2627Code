@@ -31,7 +31,11 @@ public class FirstAutoRoutine extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(56, 6, 180);
-    private final Pose path1 = poseFactory.of(10, 6.5, 180);
+    private final Pose path1 = poseFactory.of(6.5, 10, 270);
+    private final Pose path1Control1 = poseFactory.of(25, 6, 180); // keeps the start heading at 180
+    private final Pose path1Control2 = poseFactory.of(6.5, 40, 270); // straight above the end, so it comes down onto the balls head on
+    private final Pose pushEnd = poseFactory.of(6.5, 7, 270); // slow push into the balls, 4in past the end of path 1
+    private final Pose shiftEnd = poseFactory.of(8.5, 7, 270); // small move in +x after the balls are in
     private final Pose point2Start = poseFactory.of(10, 6.5, 180);
     private final Pose point2 = poseFactory.of(47, 121, 90);
     private final Pose point2Control1 = poseFactory.of(19, 71, 0);
@@ -39,16 +43,29 @@ public class FirstAutoRoutine extends OpMode {
     private final Pose point3 = poseFactory.of(47, 127.5, 90);
     private final Pose scuffed = poseFactory.of(47, 122, 90);
     private final Pose point4Start = poseFactory.of(47, 120, 90);
-    private final Pose point4 = poseFactory.of(20, 100, 0);
+    private final Pose point4 = poseFactory.of(15, 100, 0);
     private final Pose point4Control1 = poseFactory.of(32, 110, 0);
 
-    private static final double path1Speed = 0.3; // fraction of full speed for all of path 1 so the intake can grab
+    private static final double path1Speed = 0.5; // fraction of full speed for the path 1 spline and the +x shift
+    private static final double pushSpeed = 0.15; // fraction of full speed for the push into the balls
+    private static final double pushTimeoutMs = 1500, pushHoldMs = 1000; // stop waiting if the balls/wall block the push, then sit for 1s
+    private static final double path2SettleMs = 1000; // wait at the end of path 2 before the 2nd shot
+    private static final double flowerSettleMs = 800; // wait after the flower paths before the 3rd shot
 
     private Robot robot;
     private Follower follower;
 
+    // Splines around the balls at the edge and arrives facing 270 so the intake hits them head on.
     public Path path1() {
-        return Paths.line(start, path1).linear(start, path1);
+        return Paths.curve(start, path1Control1, path1Control2, path1).tangent();
+    }
+
+    public Path push() {
+        return Paths.line(path1, pushEnd).constant(path1);
+    }
+
+    public Path shift() {
+        return Paths.line(pushEnd, shiftEnd).constant(pushEnd);
     }
 
     public Path path2() {
@@ -98,17 +115,23 @@ public class FirstAutoRoutine extends OpMode {
                 instant(robot::startIntake),
                 instant(() -> setPathSpeed(path1Speed)),
                 follow(follower, path1()),
+                instant(() -> setPathSpeed(pushSpeed)),
+                race(follow(follower, push()), waitMs(pushTimeoutMs)),
+                waitMs(pushHoldMs),
+                instant(() -> setPathSpeed(path1Speed)),
+                follow(follower, shift()),
                 instant(() -> setPathSpeed(ForesightConfig.Constraint.NONE)),
 
                 instant(robot::stopIntake),
                 parallel(follow(follower, path2()), atT(0.65, robot.flower::deploy)),
+                waitMs(path2SettleMs),
                 shoot(500),
 
                 instant(robot::startIntake),
                 follow(follower, path3()),
                 follow(follower, flowerStuff()),
                 follow(follower, flowerStuffCont()),
-                waitMs(400),
+                waitMs(flowerSettleMs),
                 shoot(700),
                 instant(robot::stopIntake),
 
