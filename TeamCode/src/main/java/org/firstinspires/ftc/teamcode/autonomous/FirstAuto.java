@@ -29,12 +29,13 @@ public class FirstAuto extends OpMode {
     private final Pose start = poseFactory.of(56, 6, 180);
     private final Pose path1 = poseFactory.of(10, 6.5, 180);
     private final Pose point2Start = poseFactory.of(10, 6.5, 180);
-    private final Pose point2 = poseFactory.of(47, 105.5, 90);
+    private final Pose point2 = poseFactory.of(47, 121, 90);
     private final Pose point2Control1 = poseFactory.of(19, 71, 0);
     private final Pose point3Start = poseFactory.of(47, 120, 90);
-    private final Pose point3 = poseFactory.of(46.9024, 133.3874, 90);
-    private final Pose point4Start = poseFactory.of(46.9024, 133.3874, 90);
-    private final Pose point4 = poseFactory.of(10, 100, 0);
+    private final Pose point3 = poseFactory.of(47, 127.5, 90);
+    private final Pose scuffed = poseFactory.of(47, 122, 90);
+    private final Pose point4Start = poseFactory.of(47, 120, 90);
+    private final Pose point4 = poseFactory.of(20, 100, 0);
     private final Pose point4Control1 = poseFactory.of(32, 110, 0);
 
     public Path path1() {
@@ -47,6 +48,14 @@ public class FirstAuto extends OpMode {
         return Paths.line(point3Start, point3).linear(point3Start, point3);
     }
 
+    public Path flowerStuff() {
+        return Paths.line(point3, scuffed).reverseTangent();
+    }
+
+    public Path flowerStuffCont() {
+        return Paths.line(scuffed, point3).linear(scuffed, point3);
+    }
+
     public Path path4() {
         return Paths.curve(point4Start, point4Control1, point4).linear(point4Start, point4);
     }
@@ -55,9 +64,10 @@ public class FirstAuto extends OpMode {
         return sequential(
                 follow(follower, path1()),
                 follow(follower, path2()),
-                hold(follower)
-              //  follow(follower, path3()),
-              //  follow(follower, path4())
+                follow(follower, path3()),
+                follow(follower, flowerStuff()),
+                follow(follower, flowerStuffCont()),
+                follow(follower, path4())
         );
     }
 
