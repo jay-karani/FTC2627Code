@@ -78,6 +78,12 @@ public class Robot {
         return red ? redGoal2 : blueGoal2;
     }
 
+    // Field centric, up = +y and right = +x on the pedro field.
+    public void driveFieldCentric(double up, double right, double turn) {
+        double h = follower.pose().heading();
+        follower.manual(right * Math.cos(h) + up * Math.sin(h), -right * Math.sin(h) + up * Math.cos(h), turn);
+    }
+
     public double getVoltage() { return voltage; }
 
     public double getDistance() { return distance; }

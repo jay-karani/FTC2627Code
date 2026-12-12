@@ -49,9 +49,11 @@ public class ShooterSubsys {
 
     public double getTargetRpm() { return targetRpm; }
 
+    public double getHood() { return hoodPos; }
+
     // Call every loop.
     public void update(double distance, double voltage) {
-        rpm = motor.raw().getVelocity() * 60 / shooterTicksPerRev;
+        rpm = shooterEncoderSign * motor.raw().getVelocity() * 60 / shooterTicksPerRev;
 
         if (!manual) {
             targetRpm = rpmLUT.get(distance);

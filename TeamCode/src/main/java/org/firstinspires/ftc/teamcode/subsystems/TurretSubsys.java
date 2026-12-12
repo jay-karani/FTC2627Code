@@ -15,12 +15,13 @@ import com.qualcomm.robotcore.hardware.TouchSensor;
 public class TurretSubsys {
     private final CachedMotor motor;
     private final TouchSensor homeSwitch;
-    private final Controller pd = Controller.sum(
+    private final Controller pdf = Controller.sum(
             Controller.proportional(() -> turretP),
-            Controller.derivative(() -> turretD));
+            Controller.derivative(() -> turretD),
+            Controller.staticFeedforward(() -> turretF));
 
-    private boolean homed = false, tracking = false;
-    private double offset = 0, angle = 0, target = 0;
+    private boolean enabled = true, homed = false, spinning = false, tracking = false;
+    private double offset = 0, angle = 0, target = 0, spinStart = 0;
 
     public TurretSubsys(HardwareMap hwMap) {
         DcMotorEx raw = hwMap.get(DcMotorEx.class, turretName);
@@ -41,26 +42,43 @@ public class TurretSubsys {
 
     public void rehome() { homed = false; }
 
-    public boolean isHomed() { return homed; }
+    // Turret stays off, update() does nothing.
+    public void disable() {
+        enabled = false;
+        motor.setPower(0);
+    }
+
+    public boolean isHomed() { return homed && !spinning; }
 
     public double getAngleDeg() { return Math.toDegrees(angle); }
 
     public double getTargetDeg() { return Math.toDegrees(target); }
 
-    // Call every loop. Homes first, then runs PD + static friction, voltage compensated.
+    // Call every loop. Homes first, spins one full turn back to home, then runs PDF (F = static friction), voltage compensated.
     public void update(Pose turretPose, double robotHeading, Pose goal, double voltage) {
+        if (!enabled) return;
         double rawAngle = motor.raw().getCurrentPosition() * 2 * Math.PI / turretTicksPerRev;
 
         if (!homed) {
             if (homeSwitch.isPressed()) {
                 offset = Math.toRadians(turretHomeAngleDeg) - rawAngle;
                 homed = true;
+                spinning = true;
+                spinStart = rawAngle;
                 target = 0;
-                pd.reset();
             } else {
                 motor.setPower(turretHomePower);
                 return;
             }
+        }
+
+        if (spinning) {
+            if (Math.abs(rawAngle - spinStart) < 2 * Math.PI) {
+                motor.setPower(-turretSpinPower);
+                return;
+            }
+            spinning = false;
+            pdf.reset();
         }
 
         angle = rawAngle + offset;
@@ -68,8 +86,7 @@ public class TurretSubsys {
 
         // Slip ring, so always take the shortest way around.
         double error = Angle.normalizeSigned(target - angle);
-        double power = pd.calculate(target, error);
-        if (Math.abs(error) > Math.toRadians(turretToleranceDeg)) power += turretS * Math.signum(error);
+        double power = Math.abs(error) > Math.toRadians(turretToleranceDeg) ? pdf.calculate(target, error) : 0;
         motor.setPower(power * nominalVoltage / voltage);
     }
 }
