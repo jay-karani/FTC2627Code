@@ -47,7 +47,11 @@ public class ShooterSubsys {
 
     public void toggle() { on = !on; }
 
+    public void setOn(boolean on) { this.on = on; }
+
     public boolean isOn() { return on; }
+
+    public boolean atSpeed() { return on && targetRpm > 0 && Math.abs(targetRpm - rpm) < shooterToleranceRpm; }
 
     public double getRpm() { return rpm; }
 

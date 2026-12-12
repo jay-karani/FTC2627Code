@@ -56,6 +56,8 @@ public class RobotConstants {
     public static DcMotorSimple.Direction shooterDirection = DcMotorSimple.Direction.FORWARD;
     public static double shooterTicksPerRev = 28;
     public static double shooterEncoderSign = -1; // encoder reads negative when power 1 spins it forward
+    public static double shooterToleranceRpm = 100; // close enough to the target to shoot
+    public static double shooterSpinUpMs = 1500; // auto gives up waiting for the flywheel after this
     public static double shooterS = 0.08, shooterV = 0.00019, shooterP = 0.0019;
     public static double hoodMin = 0.673, hoodMax = 0.75;
 
