@@ -17,9 +17,9 @@ public class RobotConstants {
     //goals (placeholders, pedro coordinates in inches), goal 1 is used below fieldMidY, goal 2 above
     public static double fieldMidY = 70.75;
     public static final Pose redGoal1 = new Pose(59, 50.5);
-    public static final Pose redGoal2 = new Pose(59, 91.5);
+    public static final Pose redGoal2 = new Pose(59, 88);
     public static final Pose blueGoal1 = new Pose(82.5, 50.5);
-    public static final Pose blueGoal2 = new Pose(82.5, 91.5);
+    public static final Pose blueGoal2 = new Pose(82.5, 88);
 
     //flower intake
     public static final String flowerName = "Flower Servo";
