@@ -1,33 +1,40 @@
 package org.firstinspires.ftc.teamcode.autonomous;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
+import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
-
+import com.pedropathing.algorithm.ForesightConfig;
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
+import org.firstinspires.ftc.teamcode.globals.Robot;
+import org.firstinspires.ftc.teamcode.globals.RobotConstants;
+import org.firstinspires.ftc.teamcode.globals.RobotConstants.Alliance;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous
+@Autonomous(name = "FirstAuto")
 public class FirstAuto extends OpMode {
-
-    private Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(56, 6, 180);
-    private final Pose path1 = poseFactory.of(10, 6.5, 180);
+    private final Pose path1 = poseFactory.of(6.5, 10, 270);
+    private final Pose path1Control1 = poseFactory.of(25, 6, 180);
+    private final Pose path1Control2 = poseFactory.of(6.5, 40, 270);
+    private final Pose pushEnd = poseFactory.of(6.5, 7, 270);
+    private final Pose shiftEnd = poseFactory.of(8.5, 7, 270);
     private final Pose point2Start = poseFactory.of(10, 6.5, 180);
     private final Pose point2 = poseFactory.of(47, 121, 90);
     private final Pose point2Control1 = poseFactory.of(19, 71, 0);
@@ -35,14 +42,39 @@ public class FirstAuto extends OpMode {
     private final Pose point3 = poseFactory.of(47, 127.5, 90);
     private final Pose scuffed = poseFactory.of(47, 122, 90);
     private final Pose point4Start = poseFactory.of(47, 120, 90);
-    private final Pose point4 = poseFactory.of(20, 100, 0);
-    private final Pose point4Control1 = poseFactory.of(32, 110, 0);
+    private final Pose point4 = poseFactory.of(24,48, 180);
+    private final Pose point4Control1 = poseFactory.of(26, 97, 0);
+    private final Pose point5 = poseFactory.of(20, 48, 180);
+    private final Pose point6 = poseFactory.of(47,20, 180);
+    private final Pose point7 = poseFactory.of(7, 68, 90);
+    private final Pose point8 = poseFactory.of(7, 80, 90);
+    private final Pose point9 = poseFactory.of(47, 20, 180);
+    private final Pose point10 = poseFactory.of(15, 90, 180);
+
+    private static final double path1Speed = 0.5;
+    private static final double pushSpeed = 0.15;
+    private static final double pushTimeoutMs = 1500, pushHoldMs = 1000;
+    private static final double path2SettleMs = 1000;
+    private static final double flowerSettleMs = 800;
+
+    private Robot robot;
+    private Follower follower;
 
     public Path path1() {
-        return Paths.line(start, path1).linear(start, path1);
+        return Paths.curve(start, path1Control1, path1Control2, path1).tangent();
     }
 
-    public Path path2() { return Paths.curve(point2Start, point2Control1, point2).linear(point2Start, point2);}
+    public Path push() {
+        return Paths.line(path1, pushEnd).constant(path1);
+    }
+
+    public Path shift() {
+        return Paths.line(pushEnd, shiftEnd).constant(pushEnd);
+    }
+
+    public Path path2() {
+        return Paths.curve(point2Start, point2Control1, point2).linear(point2Start, point2);
+    }
 
     public Path path3() {
         return Paths.line(point3Start, point3).linear(point3Start, point3);
@@ -57,43 +89,144 @@ public class FirstAuto extends OpMode {
     }
 
     public Path path4() {
-        return Paths.curve(point4Start, point4Control1, point4).linear(point4Start, point4);
+        return Paths.curve(point4Start,point4Control1, point4).linear(point4Start, point4);
+    }
+
+    public Path path5() {
+        return Paths.line(point4, point5).linear(point4, point5);
+    }
+
+    public Path path6() {
+        return Paths.line(point5, point6).linear(point5, point6);
+    }
+
+    public Path path7() {
+        return Paths.line(point6, point7).linear(point6, point7);
+    }
+
+    public Path path8() {
+        return Paths.line(point7, point8).linear(point7, point8);
+    }
+
+    public Path path9() {
+        return Paths.line(point8, point9).linear(point8, point9);
+    }
+
+    public Path path10() {
+        return Paths.line(point9, point10).linear(point9, point10);
+    }
+
+    private Command shoot(double ms) {
+        return sequential(
+                race(waitUntil(robot.shooter::atSpeed), waitMs(RobotConstants.shooterSpinUpMs)),
+                instant(robot::shoot),
+                waitMs(ms),
+                instant(robot::stopShooting));
+    }
+
+    private void setPathSpeed(double speed) {
+        Constants.foresightConfig.maxPathSpeed.set(speed);
+    }
+
+    private Command atT(double t, Runnable action) {
+        return sequential(waitUntil(() -> follower.parametricCompletion() >= t), instant(action));
     }
 
     private Command autoRoutine() {
         return sequential(
+                instant(() -> robot.shooter.setOn(true)),
+                shoot(500),
+
+                instant(robot::startIntake),
+                instant(() -> setPathSpeed(path1Speed)),
                 follow(follower, path1()),
-                follow(follower, path2()),
+                instant(() -> setPathSpeed(pushSpeed)),
+                race(follow(follower, push()), waitMs(pushTimeoutMs)),
+                waitMs(pushHoldMs),
+                instant(() -> setPathSpeed(path1Speed)),
+                follow(follower, shift()),
+                instant(() -> setPathSpeed(ForesightConfig.Constraint.NONE)),
+
+                instant(robot::stopIntake),
+                parallel(follow(follower, path2()), atT(0.65, robot.flower::deploy)),
+                waitMs(path2SettleMs),
+                shoot(500),
+
+                instant(robot::startIntake),
                 follow(follower, path3()),
                 follow(follower, flowerStuff()),
                 follow(follower, flowerStuffCont()),
-                follow(follower, path4())
+                waitMs(flowerSettleMs),
+                shoot(700),
+                instant(robot::stopIntake),
+
+                parallel(follow(follower, path4()), atT(0.6, robot.flower::retract)),
+                hold(follower, point4),
+                instant(() -> robot.shooter.setOn(false)),
+
+                instant(robot::startIntake),
+                follow(follower, path5()),
+                waitMs(pushHoldMs),
+                follow(follower, path6()),
+                instant(robot::stopIntake),
+                shoot(700),
+
+                instant(robot::startIntake),
+                follow(follower, path7()),
+                follow(follower, path8()),
+                follow(follower, path9()),
+                instant(robot::stopIntake),
+                shoot(700),
+
+                follow(follower, path10()),
+                hold(follower, point10),
+                instant(() -> robot.shooter.setOn(false))
         );
     }
 
     @Override
     public void init() {
-        Scheduler.reset();
-        follower = Constants.create(hardwareMap);
+        setPathSpeed(ForesightConfig.Constraint.NONE);
+        RobotConstants.alliance = Alliance.RED;
+        robot = new Robot(hardwareMap);
+        follower = robot.follower;
         follower.setPose(start);
-        follower.update();
+        robot.shooter.setOn(false);
+        robot.flower.retract();
+        robot.blocker.close();
     }
+
+    @Override
+    public void init_loop() {
+        robot.update();
+        telemetry.addData("Turret homed", robot.turret.isHomed());
+        telemetry.update();
+    }
+
     @Override
     public void start() {
+        robot.turret.track();
         schedule(autoRoutine());
     }
 
     @Override
-    public void loop() {
-        follower.update();
-        Scheduler.execute();
-
-        telemetry.addData("X", follower.pose().x());
-        telemetry.addData("Y", follower.pose().y());
-        telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
-        telemetry.addData("Follower Mode", follower.mode());
-        telemetry.update();
+    public void stop() {
+        setPathSpeed(ForesightConfig.Constraint.NONE);
     }
 
+    @Override
+    public void loop() {
+        robot.update();
 
+        Pose pose = follower.pose();
+        telemetry.addData("X", pose.x());
+        telemetry.addData("Y", pose.y());
+        telemetry.addData("Heading", Math.toDegrees(pose.heading()));
+        telemetry.addData("Path t", follower.parametricCompletion());
+        telemetry.addData("Follower mode", follower.mode());
+        telemetry.addData("Shooter rpm", robot.shooter.getRpm());
+        telemetry.addData("Shooter target", robot.shooter.getTargetRpm());
+        telemetry.addData("Distance", robot.getDistance());
+        telemetry.update();
+    }
 }

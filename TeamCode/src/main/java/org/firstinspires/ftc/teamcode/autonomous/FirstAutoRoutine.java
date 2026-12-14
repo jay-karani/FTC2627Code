@@ -43,8 +43,9 @@ public class FirstAutoRoutine extends OpMode {
     private final Pose point3 = poseFactory.of(47, 127.5, 90);
     private final Pose scuffed = poseFactory.of(47, 122, 90);
     private final Pose point4Start = poseFactory.of(47, 120, 90);
-    private final Pose point4 = poseFactory.of(15, 100, 0);
-    private final Pose point4Control1 = poseFactory.of(32, 110, 0);
+    private final Pose point4 = poseFactory.of(22, 70, 180);
+    private final Pose point4Control1 = poseFactory.of(22, 70, 180);
+
 
     private static final double path1Speed = 0.5; // fraction of full speed for the path 1 spline and the +x shift
     private static final double pushSpeed = 0.15; // fraction of full speed for the push into the balls
