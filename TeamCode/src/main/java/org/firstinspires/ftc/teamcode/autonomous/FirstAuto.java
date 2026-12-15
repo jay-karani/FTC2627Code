@@ -41,21 +41,22 @@ public class FirstAuto extends OpMode {
     private final Pose point3Start = poseFactory.of(47, 120, 90);
     private final Pose point3 = poseFactory.of(47, 127.5, 90);
     private final Pose scuffed = poseFactory.of(47, 122, 90);
-    private final Pose point4Start = poseFactory.of(47, 120, 90);
-    private final Pose point4 = poseFactory.of(24,48, 180);
+    private final Pose point4Start = poseFactory.of(47, 127.5, 90);
     private final Pose point4Control1 = poseFactory.of(26, 97, 0);
-    private final Pose point5 = poseFactory.of(20, 48, 180);
-    private final Pose point6 = poseFactory.of(47,20, 180);
+    private final Pose point4 = poseFactory.of(22, 48, 180);
+    private final Pose point5 = poseFactory.of(15, 48, 180);
+    private final Pose point6 = poseFactory.of(47, 16, 180);
     private final Pose point7 = poseFactory.of(7, 68, 90);
-    private final Pose point8 = poseFactory.of(7, 80, 90);
-    private final Pose point9 = poseFactory.of(47, 20, 180);
-    private final Pose point10 = poseFactory.of(15, 90, 180);
+    private final Pose point8 = poseFactory.of(7, 73, 90);
+    private final Pose point9 = poseFactory.of(47, 16, 180);
+    private final Pose point10 = poseFactory.of(9, 80, 270);
+    private final Pose point11 = poseFactory.of(9, 90, 270);
 
     private static final double path1Speed = 0.5;
     private static final double pushSpeed = 0.15;
     private static final double pushTimeoutMs = 1500, pushHoldMs = 1000;
     private static final double path2SettleMs = 1000;
-    private static final double flowerSettleMs = 800;
+    private static final double flowerSettleMs = 1500;
 
     private Robot robot;
     private Follower follower;
@@ -89,7 +90,7 @@ public class FirstAuto extends OpMode {
     }
 
     public Path path4() {
-        return Paths.curve(point4Start,point4Control1, point4).linear(point4Start, point4);
+        return Paths.curve(point4Start, point4Control1, point4).linear(point4Start, point4);
     }
 
     public Path path5() {
@@ -112,10 +113,9 @@ public class FirstAuto extends OpMode {
         return Paths.line(point8, point9).linear(point8, point9);
     }
 
-    public Path path10() {
-        return Paths.line(point9, point10).linear(point9, point10);
-    }
+    public Path path10() {return Paths.line(point9, point10).linear(point9, point10);}
 
+    public Path path11() {return Paths.line(point10, point11).linear(point10, point11);}
     private Command shoot(double ms) {
         return sequential(
                 race(waitUntil(robot.shooter::atSpeed), waitMs(RobotConstants.shooterSpinUpMs)),
@@ -123,11 +123,16 @@ public class FirstAuto extends OpMode {
                 waitMs(ms),
                 instant(robot::stopShooting));
     }
+    private Command spinAndShoot(double ms) {
+        return sequential(
+                instant(() -> robot.shooter.setOn(true)),
+                shoot(ms),
+                instant(() -> robot.shooter.setOn(false)));
+    }
 
     private void setPathSpeed(double speed) {
         Constants.foresightConfig.maxPathSpeed.set(speed);
     }
-
     private Command atT(double t, Runnable action) {
         return sequential(waitUntil(() -> follower.parametricCompletion() >= t), instant(action));
     }
@@ -154,33 +159,32 @@ public class FirstAuto extends OpMode {
 
                 instant(robot::startIntake),
                 follow(follower, path3()),
-                follow(follower, flowerStuff()),
-                follow(follower, flowerStuffCont()),
+               // follow(follower, flowerStuff()),
+               // follow(follower, flowerStuffCont()),
                 waitMs(flowerSettleMs),
                 shoot(700),
                 instant(robot::stopIntake),
 
-                parallel(follow(follower, path4()), atT(0.6, robot.flower::retract)),
-                hold(follower, point4),
                 instant(() -> robot.shooter.setOn(false)),
+                parallel(follow(follower, path4()), atT(0.6, robot.flower::retract)),
 
                 instant(robot::startIntake),
                 follow(follower, path5()),
                 waitMs(pushHoldMs),
-                follow(follower, path6()),
+                parallel(follow(follower, path6()), atT(0.7, () -> robot.shooter.setOn(true))),
                 instant(robot::stopIntake),
-                shoot(700),
+                spinAndShoot(700),
 
-                instant(robot::startIntake),
                 follow(follower, path7()),
+                instant(robot::startIntake),
                 follow(follower, path8()),
-                follow(follower, path9()),
+                parallel(follow(follower, path9()), atT(0.7, () -> robot.shooter.setOn(true))),
                 instant(robot::stopIntake),
-                shoot(700),
+                spinAndShoot(700),
 
                 follow(follower, path10()),
-                hold(follower, point10),
-                instant(() -> robot.shooter.setOn(false))
+                follow(follower, path11()),
+                hold(follower, point11)
         );
     }
 
