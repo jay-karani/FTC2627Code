@@ -16,10 +16,10 @@ public class RobotConstants {
 
     //goals (placeholders, pedro coordinates in inches), goal 1 is used below fieldMidY, goal 2 above
     public static double fieldMidY = 70.75;
-    public static final Pose redGoal1 = new Pose(59, 50.5);
-    public static final Pose redGoal2 = new Pose(59, 88);
-    public static final Pose blueGoal1 = new Pose(82.5, 50.5);
-    public static final Pose blueGoal2 = new Pose(82.5, 88);
+    public static final Pose redGoal1 = new Pose(59, 51.5);
+    public static final Pose redGoal2 = new Pose(59, 86.85);
+    public static final Pose blueGoal1 = new Pose(82.5, 51.5);
+    public static final Pose blueGoal2 = new Pose(82.5, 86.85);
 
     //flower intake
     public static final String flowerName = "Flower Servo";
@@ -62,7 +62,12 @@ public class RobotConstants {
     public static double hoodMin = 0.673, hoodMax = 0.75;
 
     //lookup tables (distance in inches -> rpm / hood position), tune in real life
-    public static double[] lutDistances = {23.5291, 36.4374, 39.0652, 44.0366, 52.05, 60.223, 68.67, 75.1024};
-    public static double[] lutRpms = {2850, 2935, 2975, 3025, 3070, 3225, 3315, 3325};
-    public static double[] lutHoods = {0.75, 0.732, 0.723, 0.715, 0.705, 0.695, 0.69, 0.673};
+    public static double[] lutDistances = {27.1591, 36.1155, 45.673, 50.0869, 56.654, 62.451, 69.2542, 80.1843};
+    public static double[] lutRpms = {2800, 2900, 3020, 3090, 3150, 3220, 3230, 3350};
+    public static double[] lutHoods = {0.75, 0.735, 0.71, 0.705, 0.698, 0.692, 0.673, 0.675};
+
+    //shooting on the move
+    public static boolean sotm = true;
+    public static double[] lutFlightTimes = {0.52, 0.54, 0.56, 0.57, 0.58, 0.60, 0.61, 0.64}; // seconds from the ball leaving the flywheel to entering the goal, one per lutDistances entry, measure in real life
+    public static double sotmLatency = 0.0; // seconds, turret + pose lag added on top of the flight time, tune while driving
 }

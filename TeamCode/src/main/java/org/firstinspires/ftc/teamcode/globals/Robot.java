@@ -6,6 +6,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Velocity;
 import com.pedropathing.utils.Timer;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -13,6 +14,7 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.*;
+import org.firstinspires.ftc.teamcode.util.InterpLUT;
 
 import java.util.List;
 
@@ -32,7 +34,9 @@ public class Robot {
     private final VoltageSensor battery;
     private final Timer voltageTimer = new Timer();
     private double voltage;
-    private double distance = 0;
+    private final InterpLUT flightLUT = new InterpLUT(lutDistances, lutFlightTimes);
+    private double distance = 0, aimDistance = 0, leadTime = 0;
+    private Pose aimPoint = new Pose(0, 0);
 
     public Robot(HardwareMap hwMap) {
         Scheduler.reset();
@@ -68,8 +72,21 @@ public class Robot {
         Pose goal = getGoal(robot.y());
         distance = turretPose.distance(goal);
 
-        turret.update(turretPose, h, goal, voltage);
-        shooter.update(distance, voltage);
+        // Shooting on the move: aim at the goal shifted back by how far the robot travels while the ball flies.
+        aimPoint = goal;
+        aimDistance = distance;
+        leadTime = 0;
+        if (sotm) {
+            Velocity v = follower.velocity();
+            for (int i = 0; i < 3; i++) {
+                leadTime = flightLUT.get(aimDistance) + sotmLatency;
+                aimPoint = new Pose(goal.x() - v.vx * leadTime, goal.y() - v.vy * leadTime);
+                aimDistance = turretPose.distance(aimPoint);
+            }
+        }
+
+        turret.update(turretPose, h, aimPoint, voltage);
+        shooter.update(aimDistance, voltage);
     }
 
     // Goal 1 below the field midline, goal 2 above it.
@@ -86,7 +103,15 @@ public class Robot {
 
     public double getVoltage() { return voltage; }
 
+    // Real distance to the goal.
     public double getDistance() { return distance; }
+
+    // Distance to the shifted aim point, this is what the rpm and hood tables use.
+    public double getAimDistance() { return aimDistance; }
+
+    public double getLeadTime() { return leadTime; }
+
+    public Pose getAimPoint() { return aimPoint; }
 
     // Intake balls and hold them below the shooter.
     public void startIntake() {
