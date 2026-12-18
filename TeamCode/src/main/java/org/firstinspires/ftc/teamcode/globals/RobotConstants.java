@@ -70,4 +70,5 @@ public class RobotConstants {
     public static boolean sotm = true;
     public static double[] lutFlightTimes = {0.52, 0.54, 0.56, 0.57, 0.58, 0.60, 0.61, 0.64}; // seconds from the ball leaving the flywheel to entering the goal, one per lutDistances entry, measure in real life
     public static double sotmLatency = 0.0; // seconds, turret + pose lag added on top of the flight time, tune while driving
+    public static double sotmTurnLead = 0.05; // seconds, how far ahead the turret target leads the robot heading while spinning, 0 turns rotation compensation off
 }

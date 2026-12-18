@@ -76,8 +76,10 @@ public class Robot {
         aimPoint = goal;
         aimDistance = distance;
         leadTime = 0;
+        double turretHeading = h;
         if (sotm) {
             Velocity v = follower.velocity();
+            turretHeading = h + v.omega * sotmTurnLead; // also lead the heading so the turret keeps up while the robot spins
             for (int i = 0; i < 3; i++) {
                 leadTime = flightLUT.get(aimDistance) + sotmLatency;
                 aimPoint = new Pose(goal.x() - v.vx * leadTime, goal.y() - v.vy * leadTime);
@@ -85,7 +87,7 @@ public class Robot {
             }
         }
 
-        turret.update(turretPose, h, aimPoint, voltage);
+        turret.update(turretPose, turretHeading, aimPoint, voltage);
         shooter.update(aimDistance, voltage);
     }
 
