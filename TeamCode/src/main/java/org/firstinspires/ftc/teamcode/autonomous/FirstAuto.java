@@ -38,7 +38,7 @@ public class FirstAuto extends OpMode {
     private final Pose pushEnd = poseFactory.of(6.5, 7, 270);
     private final Pose shiftEnd = poseFactory.of(8.5, 7, 270);
     private final Pose point2Start = poseFactory.of(path1backup.x(), path1backup.y(), 180);
-    private final Pose point2 = poseFactory.of(47, 122, 90);
+    private final Pose point2 = poseFactory.of(47, 124, 90);
     private final Pose point2Control1 = poseFactory.of(19, 71, 0);
     private final Pose point3Start = poseFactory.of(49, 124.5, 90);
     private final Pose point3 = poseFactory.of(49, 127, 90);
@@ -57,9 +57,14 @@ public class FirstAuto extends OpMode {
     private static final double path1Speed = 0.8;
     private static final double pushSpeed = 0.15;
     private static final double pushTimeoutMs = 1000, pushHoldMs = 1000;
-    private static final double path2SettleMs = 1000;
+    private static final double path2SettleMs = 1250;
     private static final double flowerSettleMs = 1500;
     private static final double flowerRetractMs = 300;
+    private static final double flower1StabilizeMs = 200; // pause after the first flower before shooting
+    private static final double flower2SettleMs = 2200; // pause at the second flower
+    private static final double flower2ShootWaitMs = 400; // pause before shooting after the second flower
+    private static final double wallIntakeWaitMs = 600; // wait at the wall for the partner balls before running back
+    private static final double startWaitMs = 250; // extra wait at the very start so the flywheel spins up before the first shot
     private static final double turnToleranceDeg = 3;
     private static final double turnTimeoutMs = 1000;
     private static final double path1HoldHeadingT = 0.3;
@@ -173,6 +178,7 @@ public class FirstAuto extends OpMode {
     private Command autoRoutine() {
         return sequential(
                 instant(() -> robot.shooter.setOn(true)),
+                waitMs(startWaitMs),
                 shoot(1200),
 
                 instant(robot::startIntake),
@@ -199,6 +205,7 @@ public class FirstAuto extends OpMode {
                 follow(follower, path3Back()),
                 instant(robot.flower::retract),
                 waitMs(flowerRetractMs),
+                waitMs(flower1StabilizeMs),
                 shoot(700),
 
                 instant(() -> robot.shooter.setOn(false)),
@@ -207,20 +214,21 @@ public class FirstAuto extends OpMode {
 
                 instant(robot::startIntake),
                 follow(follower, path5()),
-                waitMs(flowerSettleMs),
+                waitMs(flower2SettleMs),
               //  waitMs(pushHoldMs),
-                instant(robot::stopIntake),
                 follow(follower, path5Back()),
                 instant(robot.flower::retract),
                 waitMs(flowerRetractMs),
 
                 parallel(follow(follower, path6()), atT(0.7, () -> robot.shooter.setOn(true))),
+                waitMs(flower2ShootWaitMs),
                 spinAndShoot(700),
 
                 turnTo(point6, point7),
                 follow(follower, path7()),
                 instant(robot::startIntake),
                 follow(follower, path8()),
+                waitMs(wallIntakeWaitMs),
                 turnTo(point8, point9),
                 parallel(follow(follower, path9()), atT(0.7, () -> robot.shooter.setOn(true))),
                 //instant(robot::stopIntake),
