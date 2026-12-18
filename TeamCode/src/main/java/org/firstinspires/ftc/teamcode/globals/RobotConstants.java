@@ -23,7 +23,7 @@ public class RobotConstants {
 
     //flower intake
     public static final String flowerName = "Flower Servo";
-    public static double flowerOpen = 0.5, flowerClosed = 0.95;
+    public static double flowerOpen = 0.52, flowerClosed = 0.95;
 
     //intake + transfer (6000rpm motor, 3:1 reduction, encoder on motor shaft)
     public static final String intakeName = "Intake Motor";
