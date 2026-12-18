@@ -29,6 +29,7 @@ public class Robot {
     public final BlockerSubsys blocker;
     public final TurretSubsys turret;
     public final ShooterSubsys shooter;
+    public final LightSubsys light;
 
     private final List<LynxModule> hubs;
     private final VoltageSensor battery;
@@ -52,6 +53,7 @@ public class Robot {
         blocker = new BlockerSubsys(hwMap);
         turret = new TurretSubsys(hwMap);
         shooter = new ShooterSubsys(hwMap);
+        light = new LightSubsys(hwMap);
     }
 
     // Call once per loop: bulk read, voltage, follower, commands, then turret and shooter.
@@ -89,6 +91,7 @@ public class Robot {
 
         turret.update(turretPose, turretHeading, aimPoint, voltage);
         shooter.update(aimDistance, voltage);
+        light.update(!turret.isHomed(), blocker.isOpen());
     }
 
     // Goal 1 below the field midline, goal 2 above it.

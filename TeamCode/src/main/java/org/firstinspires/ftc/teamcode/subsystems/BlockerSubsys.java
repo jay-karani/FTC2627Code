@@ -7,12 +7,15 @@ import org.firstinspires.ftc.teamcode.globals.RobotConstants;
 
 public class BlockerSubsys {
     private final Servo servo;
+    private boolean open = false;
 
     public BlockerSubsys(HardwareMap hwMap) {
         servo = hwMap.get(Servo.class, RobotConstants.blockerName);
     }
 
-    public void open() { servo.setPosition(RobotConstants.blockerOpen); }
+    public void open() { open = true; servo.setPosition(RobotConstants.blockerOpen); }
 
-    public void close() { servo.setPosition(RobotConstants.blockerClosed); }
+    public boolean isOpen() { return open; }
+
+    public void close() { open = false; servo.setPosition(RobotConstants.blockerClosed); }
 }
