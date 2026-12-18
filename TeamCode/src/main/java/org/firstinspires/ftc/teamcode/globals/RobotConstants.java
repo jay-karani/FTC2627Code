@@ -62,15 +62,16 @@ public class RobotConstants {
     public static double hoodMin = 0.673, hoodMax = 0.75;
 
     //lookup tables (distance in inches -> rpm / hood position), tune in real life
-    public static double[] lutDistances = {27.1591, 36.1155, 45.673, 50.0869, 56.654, 62.451, 69.2542, 80.1843};
-    public static double[] lutRpms = {2800, 2900, 3020, 3090, 3150, 3220, 3230, 3350};
-    public static double[] lutHoods = {0.75, 0.735, 0.71, 0.705, 0.698, 0.692, 0.673, 0.675};
+    public static double[] lutDistances = {27.8381, 36.2304, 45.9796, 49.5929, 53.8701, 69.3207, 75.7593};
+    public static double[] lutRpms = {2830, 2870, 3015, 3040, 3085, 3250, 3270};
+    public static double[] lutHoods = {0.75, 0.73, 0.705, 0.70, 0.695, 0.68, 0.685};
 
     //shooting on the move
     public static boolean sotm = true;
-    public static double[] lutFlightTimes = {0.52, 0.54, 0.56, 0.57, 0.58, 0.60, 0.61, 0.64}; // seconds from the ball leaving the flywheel to entering the goal, one per lutDistances entry, measure in real life
-    public static double sotmLatency = 0.0; // seconds, turret + pose lag added on top of the flight time, tune while driving
-    public static double sotmTurnLead = 0.05; // seconds, how far ahead the turret target leads the robot heading while spinning, 0 turns rotation compensation off
+    public static double[] lutFlightDistances = {32.517, 40.2288, 45.7303, 55.2374, 69.3207, 75.7593};
+    public static double[] lutFlightTimes = {0.55, 0.535, 0.53, 0.52, 0.55, 0.57}; // seconds from the ball leaving the flywheel to entering the goal, last two are guesses, measure them
+    public static double sotmLatency = 0.02; // seconds, turret + pose lag added on top of the flight time, tune while driving
+    public static double sotmTurnLead = 0.06; // seconds, how far ahead the turret target leads the robot heading while spinning, 0 turns rotation compensation off
 
     //light (goBILDA Prism, servo positions)
     public static final String lightName = "Prism";

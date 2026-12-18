@@ -35,7 +35,7 @@ public class Robot {
     private final VoltageSensor battery;
     private final Timer voltageTimer = new Timer();
     private double voltage;
-    private final InterpLUT flightLUT = new InterpLUT(lutDistances, lutFlightTimes);
+    private final InterpLUT flightLUT = new InterpLUT(lutFlightDistances, lutFlightTimes);
     private double distance = 0, aimDistance = 0, leadTime = 0;
     private Pose aimPoint = new Pose(0, 0);
 
