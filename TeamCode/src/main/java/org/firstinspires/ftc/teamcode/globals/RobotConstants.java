@@ -73,9 +73,9 @@ public class RobotConstants {
     public static double sotmLatency = 0.02; // seconds, turret + pose lag added on top of the flight time, tune while driving
     public static double sotmTurnLead = 0.06; // seconds, how far ahead the turret target leads the robot heading while spinning, 0 turns rotation compensation off
 
-    //light (goBILDA Prism, servo positions)
+    //light (goBILDA Prism, servo positions that select saved artboards, 500-2500us range)
     public static final String lightName = "Prism";
-    public static double lightHomingPos = 0.7511; // flashing red
-    public static double lightNormalPos = 0.4944; // blue
-    public static double lightShootingPos = 0.2044; // gold yellow
+    public static double lightHomingPos = 0.0075; // artboard 1, flashing red
+    public static double lightNormalPos = 0.0125; // artboard 2, solid teal
+    public static double lightShootingPos = 0.0025; // artboard 0, gold snakes
 }
