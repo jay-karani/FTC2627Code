@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.globals;
 
 import static org.firstinspires.ftc.teamcode.globals.RobotConstants.*;
 
+import com.bylazar.field.FieldManager;
+import com.bylazar.field.PanelsField;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Scheduler;
@@ -16,6 +18,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.*;
 import org.firstinspires.ftc.teamcode.util.InterpLUT;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Robot {
@@ -38,6 +41,7 @@ public class Robot {
     private final InterpLUT flightLUT = new InterpLUT(lutFlightDistances, lutFlightTimes);
     private double distance = 0, aimDistance = 0, leadTime = 0;
     private Pose aimPoint = new Pose(0, 0);
+    private final List<double[]> trail = new ArrayList<>();
 
     public Robot(HardwareMap hwMap) {
         Scheduler.reset();
@@ -92,6 +96,26 @@ public class Robot {
         turret.update(turretPose, turretHeading, aimPoint, voltage);
         shooter.update(aimDistance, voltage);
         light.update(!turret.isHomed(), blocker.isOpen());
+        drawPose(robot);
+    }
+
+    // Little dot plus a trailing line on the Panels field view.
+    private void drawPose(Pose p) {
+        if (trail.isEmpty() || Math.hypot(p.x() - trail.get(trail.size() - 1)[0], p.y() - trail.get(trail.size() - 1)[1]) > 1) {
+            trail.add(new double[]{p.x(), p.y()});
+            if (trail.size() > 300) trail.remove(0);
+        }
+        FieldManager field = PanelsField.INSTANCE.getField();
+        field.setOffsets(PanelsField.INSTANCE.getPresets().getPEDRO_PATHING());
+        field.setStyle("#000000", "#000000", 1);
+        for (int i = 1; i < trail.size(); i++) {
+            field.moveCursor(trail.get(i - 1)[0], trail.get(i - 1)[1]);
+            field.line(trail.get(i)[0], trail.get(i)[1]);
+        }
+        field.setStyle("#3F51B5", "#3F51B5", 1);
+        field.moveCursor(p.x(), p.y());
+        field.circle(1.5);
+        field.update();
     }
 
     // Goal 1 below the field midline, goal 2 above it.
